@@ -15,6 +15,7 @@ db$hosted = c(
   "mlr3batchmark",
   "mlr3benchmark",
   "mlr3cluster",
+  "mlr3cmprsk",
   "mlr3data",
   "mlr3db",
   "mlr3extralearners",
