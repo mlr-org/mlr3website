@@ -21,6 +21,7 @@ library(DBI)
 
 con = dbConnect(RSQLite::SQLite(), here::here("mlr-org/benchmarks/results_lrz.db"))
 snapshot = setDT(dbReadTable(con, "mlr3tuning_snapshots"))
+snapshot = snapshot[snapshot[, !Reduce(`|`, lapply(.SD, grepl, pattern = "^\\d+\\.\\d+\\.\\d+\\.\\d+$")), .SDcols = !"renv_project"]]
 snapshot[, mlr3tuning := factor(mlr3tuning)]
 
 jobs_runtime = setDT(dbReadTable(con, "mlr3tuning_runtime_jobs"))
@@ -196,10 +197,10 @@ We measure runtime and memory for random search with 1,000 resampling iterations
 Nested resampling uses 10 outer iterations and the same random search in the inner loop.
 Overhead introduced by `tune()` and `tune_nested()` must be interpreted relative to model training time.
 For 1 s training time, overhead is minimal.
-For 100 ms training time, overhead is approximately 20%.
-For 10 ms training time, overhead approximately doubles to triples total runtime.
-For 1 ms training time, total runtime is about 15 to 25 times the bare model training time.
-Memory usage for `tune()` and `tune_nested()` ranges between 370 MB and 670 MB.
+For 100 ms training time, overhead is approximately 30% to 35%.
+For 10 ms training time, total runtime is about four times the bare model training time.
+For 1 ms training time, total runtime is about 32 to 36 times the bare model training time.
+Memory usage for `tune()` and `tune_nested()` ranges between 270 MB and 350 MB.
 An empty R session consumes 131 MB.
 `mlr3tuning` parallelizes over resampling iterations using the `future` package.
 Parallel execution adds overhead from worker initialization, so we compare parallel and sequential runtimes.
@@ -252,7 +253,7 @@ table_task(results_runtime$tune)
 # Nested Tuning {#tune-nested}
 
 The runtime and memory usage of `tune_nested()` are measured across `mlr3tuning` versions.
-The outer resampling performs 10 iterations, and the inner random search evaluates 1,000 feature subsets.
+The outer resampling performs 10 iterations, and the inner random search evaluates 1,000 hyperparameter configurations.
 Models are trained on the spam dataset with 1,000 and 10,000 instances.
 
 ```{r}

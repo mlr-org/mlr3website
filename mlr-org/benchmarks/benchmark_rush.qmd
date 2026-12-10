@@ -1,5 +1,5 @@
 ---
-title: "mlr3 - Runtime and Memory Benchmarks"
+title: "rush - Runtime Benchmarks"
 sidebar: false
 toc: true
 cache: false
@@ -21,6 +21,7 @@ library(DBI)
 
 con = dbConnect(RSQLite::SQLite(), here::here("mlr-org/benchmarks/results_lrz.db"))
 snapshot = setDT(dbReadTable(con, "rush_snapshots"))
+snapshot = snapshot[snapshot[, !Reduce(`|`, lapply(.SD, grepl, pattern = "^\\d+\\.\\d+\\.\\d+\\.\\d+$")), .SDcols = !"renv_project"]]
 snapshot[, rush := factor(rush)]
 
 jobs_runtime = setDT(dbReadTable(con, "rush_runtime_jobs"))
@@ -37,7 +38,7 @@ results_runtime = set_names(pmap(jobs_runtime, function(function_name, args, ...
 
 # Scope
 
-This report analyzes the runtime and memory usage of `rush` across the most recent package versions.
+This report analyzes the runtime of `rush` across the most recent package versions.
 It focuses on the core methods `$push_running_tasks()`, `$push_results()` and `$fetch_finished_tasks()`.
 This report helps users assess whether observed runtimes fall within expected ranges.
 Substantial anomalies in runtime should be reported by opening a GitHub issue.
@@ -49,8 +50,8 @@ Consequently, single‑core runtimes may be faster on a modern local machine.
 We summarize the results for the latest `rush` version.
 The overhead of `$push_running_tasks()` and `$push_results()` is below a half millisecond.
 The runtime of `$fetch_finished_tasks()` depends on the number of tasks and the cache size.
-When no tasks are cached, the runtime for 1 to 1000 tasks is around 1 ms
-When one new task is fetched and the rest is cached, the runtime ranges between 12 and 37 ms depending of the cache size.
+When no tasks are cached, fetching 1 to 10 tasks takes 1 to 2 ms, 100 tasks take about 5 ms, and 1,000 tasks take 33 to 37 ms.
+When one new task is fetched and the rest is cached, the runtime is 1 to 4 ms for a cache of up to 1,000 tasks, 15 to 50 ms for 10,000 tasks, and 0.3 to 1 s for 100,000 tasks, depending on the number of parameters.
 
 # Push Running Tasks {#push-running-tasks}
 

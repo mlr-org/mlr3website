@@ -21,6 +21,7 @@ library(DBI)
 
 con = dbConnect(RSQLite::SQLite(), here::here("mlr-org/benchmarks/results_lrz.db"))
 snapshot = setDT(dbReadTable(con, "paradox_snapshots"))
+snapshot = snapshot[snapshot[, !Reduce(`|`, lapply(.SD, grepl, pattern = "^\\d+\\.\\d+\\.\\d+\\.\\d+$")), .SDcols = !"renv_project"]]
 snapshot[, paradox := factor(paradox)]
 
 jobs_runtime = setDT(dbReadTable(con, "paradox_runtime_jobs"))
@@ -37,12 +38,12 @@ results_runtime = set_names(pmap(jobs_runtime, function(function_name, args, ...
 
 # Scope
 
-This report analyzes the runtime and memory usage of the paradox package across different versions.
+This report analyzes the runtime of the paradox package across different versions.
 The benchmarks vary the type and the size of the parameter space.
 
 Given the extensive package ecosystem of mlr3, performance bottlenecks can occur at multiple stages.
 This report aims to help users determine whether the runtime of their workflows falls within expected ranges.
-If significant runtime or memory anomalies are observed, users are encouraged to report them by opening a GitHub issue.
+If significant runtime anomalies are observed, users are encouraged to report them by opening a GitHub issue.
 
 Benchmarks are conducted on a high-performance cluster optimized for multi-core performance rather than single-core speed.
 Consequently, runtimes may be faster on a local machine.
@@ -51,9 +52,10 @@ Consequently, runtimes may be faster on a local machine.
 
 The benchmarks are comprehensive; therefore, we present a summary of the most important functions in the latest paradox version.
 We start by measuring the runtime of the `ps()` function when initializing a parameter space in the size of 5, 50 and 500 parameters.
-The runtime increases from 2 to 10 to 100 ms but is independent of the type of the parameters.
-Getting values with the `$get_values()` method takes around 100 µs.
-The `$set_values()` method takes a half millisecond for 5 values and 14 ms for 500 values.
+The runtime increases from about 1 ms to 6 to 10 ms to 70 to 110 ms.
+The type of the parameters has little effect, except for 500 categorical parameters, which take about 50% longer than numeric ones.
+Getting values with the `$get_values()` method takes 20 to 40 µs for 5 and 50 parameters and around 100 µs for 500 parameters.
+The `$set_values()` method takes 30 to 40 µs for 5 values and 0.3 to 0.5 ms for 500 values.
 
 # Initialize {#initialize}
 
