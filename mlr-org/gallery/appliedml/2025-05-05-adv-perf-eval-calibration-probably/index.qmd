@@ -148,7 +148,7 @@ You can use this code skeleton to produce the desired output:
 ```{r index-006, eval = FALSE}
 predictions_test <- # the model # %>%
   # predict probabilities on test data # %>%
-  select(.pred_PS) %>%
+  dplyr::select(.pred_PS) %>%
   bind_cols(cells_test)
 ```
 
@@ -163,7 +163,7 @@ predictions_test <- # the model # %>%
 ```{r index-007, message = FALSE}
 predictions_test <- nb_fit %>%
   predict(cells_test, type = "prob") %>%
-  select(.pred_PS) %>%
+  dplyr::select(.pred_PS) %>%
   bind_cols(cells_test)
 
 head(predictions_test)[1:5]
@@ -248,7 +248,7 @@ Let's do this with base R. First, we need predictions of the model on the valida
 # Create predictions on the validation set
 predictions_val <- nb_fit %>%
   predict(cells_val, type = "prob") %>%
-  select(.pred_PS) %>%
+  dplyr::select(.pred_PS) %>%
   bind_cols(cells_val)
 ```
 
