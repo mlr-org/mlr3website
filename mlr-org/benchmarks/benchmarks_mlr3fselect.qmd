@@ -21,6 +21,7 @@ library(DBI)
 
 con = dbConnect(RSQLite::SQLite(), here::here("mlr-org/benchmarks/results_lrz.db"))
 snapshot = setDT(dbReadTable(con, "mlr3fselect_snapshots"))
+snapshot = snapshot[snapshot[, !Reduce(`|`, lapply(.SD, grepl, pattern = "^\\d+\\.\\d+\\.\\d+\\.\\d+$")), .SDcols = !"renv_project"]]
 snapshot[, mlr3fselect := factor(mlr3fselect)]
 
 jobs_runtime = setDT(dbReadTable(con, "mlr3fselect_runtime_jobs"))
@@ -197,10 +198,10 @@ We measure runtime and memory for random search with 1,000 resampling iterations
 Nested resampling uses 10 outer iterations and the same random search in the inner loop with a holdout resampling.
 Overhead introduced by `fselect()` and `fselect_nested()` must be interpreted relative to the model training time.
 For 1 s training time, overhead is minimal.
-For 100 ms training time, overhead is approximately 20%.
-For 10 ms training time, overhead approximately doubles to triples total runtime.
-For 1 ms training time, total runtime is about 16 to 20 times the bare model training time.
-Memory usage for `fselect()` and `fselect_nested()` ranges between 450 MB and 550 MB.
+For 100 ms training time, overhead is approximately 25%.
+For 10 ms training time, total runtime is about three to four times the bare model training time.
+For 1 ms training time, total runtime is about 24 to 28 times the bare model training time.
+Memory usage for `fselect()` and `fselect_nested()` ranges between 270 MB and 420 MB.
 An empty R session consumes 131 MB.
 `mlr3fselect` parallelizes over resampling iterations using the `future` package.
 Parallel execution adds overhead from worker initialization, so we compare parallel and sequential runtimes.

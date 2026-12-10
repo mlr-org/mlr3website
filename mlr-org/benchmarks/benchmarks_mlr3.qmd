@@ -21,6 +21,7 @@ library(DBI)
 
 con = dbConnect(RSQLite::SQLite(), here::here("mlr-org/benchmarks/results_lrz.db"))
 snapshot = setDT(dbReadTable(con, "mlr3_snapshots"))
+snapshot = snapshot[snapshot[, !Reduce(`|`, lapply(.SD, grepl, pattern = "^\\d+\\.\\d+\\.\\d+\\.\\d+$")), .SDcols = !"renv_project"]]
 snapshot[, mlr3 := factor(mlr3)]
 snapshot[, paradox := factor(paradox)]
 
@@ -95,7 +96,7 @@ results_runtime_parallel = set_names(pmap(list(c("resample", "benchmark"), c("re
   data_parallel[, total_runtime_parallel_1 := median_runtime + evals * 1 / 10]
   data_parallel[, total_runtime_parallel_10 := median_runtime + evals * 10 / 10]
   data_parallel[, total_runtime_parallel_100 := median_runtime + evals * 100 / 10]
-  data_parallel[, total_runtime_parallel_1000 := median_runtime + evals * 1000 / 100]
+  data_parallel[, total_runtime_parallel_1000 := median_runtime + evals * 1000 / 10]
 
   tmp = cbind(data[, list(total_runtime_1, total_runtime_10, total_runtime_100, total_runtime_1000)],
             data_parallel[, list(total_runtime_parallel_1, total_runtime_parallel_10, total_runtime_parallel_100, total_runtime_parallel_1000)])
@@ -120,7 +121,7 @@ results_runtime[["benchmark"]] = results_runtime_parallel[["benchmark"]]
 
 # Scope
 
-This report analyzes the runtime and memory usage of `mlr3` across the four most recent package versions.
+This report analyzes the runtime and memory usage of `mlr3` across recent package versions.
 It focuses on the learner methods `$train()` and `$predict()` and on the evaluation functions `resample()` and `benchmark()`.
 The benchmarks quantify the runtime overhead introduced by `mlr3` and the memory usage.
 Overhead is reported relative to the training time of the underlying models.
@@ -147,33 +148,33 @@ The factors `pk_1`, `pk_10`, `pk_100`, and `pk_1000` report the speedup of paral
 We first consider `$train()`.
 For models with training times of 1000 ms and 100 ms, the overhead is minimal.
 When training takes 10 ms, runtime approximately doubles.
-For 1 ms models, overhead is roughly ten times the bare model training time.
+For 1 ms models, the total runtime is roughly eight to nine times the bare model training time.
 
 The overhead of `$predict()` is comparable to `$train()`, and dataset size has only a minor effect.
-`$predict_newdata()` converts `newdata` to a task and then predicts, which roughly doubles the overhead relative to `$predict()`.
+`$predict_newdata()` converts `newdata` to a task and then predicts, which increases the overhead about five-fold relative to `$predict()`.
 The recently introduced `$predict_newdata_fast()` is substantially faster than `$predict_newdata()`.
-For models with 10 ms prediction time, the overhead is about 10%.
-For models with 1 ms prediction time, the overhead is about 50%.
+For models with 10 ms prediction time, the overhead is below 5% for up to 1,000 observations.
+For models with 1 ms prediction time, the overhead is between 35% and 50% for up to 1,000 observations.
+With 10,000 observations, the overhead increases to about 17% and 170%, respectively.
 
 The overhead of `resample()` and `benchmark()` is small for 1000 ms and 100 ms models.
-For 10 ms models, the total runtime is approximately twice the bare training time.
-For 1 ms models, the total runtime is approximately ten times the bare training time.
+For 10 ms models, the total runtime is approximately three times the bare training time.
+For 1 ms models, the total runtime is approximately 17 to 23 times the bare training time.
 An empty R session consumes 131 MB of memory.
-Resampling with 10 iterations uses approximately 164 MB, increasing to about 225 MB for 1000 iterations.
+Resampling with 10 iterations uses approximately 150 MB, increasing to about 270 MB for 1000 iterations on 1,000 observations and to about 420 MB on 10,000 observations.
 Memory usage for `benchmark()` is comparable to `resample()`.
 
 `mlr3` parallelizes over resampling iterations via the `future` package.
 Parallel execution adds overhead due to worker initialization.
 We therefore compare parallel and sequential runtimes.
-For 1 s models, parallel `resample()` and `benchmark()` reduce total runtime.
-For 100 ms models, parallelization is advantageous primarily for 100 or 1000 iterations.
-For 10 ms and 1 ms models, parallel execution overtakes sequential execution mainly at 1000 iterations.
+For 1 s and 100 ms models, parallel `resample()` and `benchmark()` reduce total runtime for all numbers of iterations.
+For 10 ms and 1 ms models, parallel `resample()` is faster for all numbers of iterations, while parallel `benchmark()` is only faster from 100 iterations onward.
 Memory grows with the number of cores because each core launches a separate R session.
 Using 10 cores results in a total memory footprint of approximately 1.2 GB.
 
 Encapsulation captures and logs conditions such as messages, warnings, and errors without interrupting control flow.
-Encapsulation via `callr` introduces approximately 1 s of additional runtime per model training.
-Encapsulation via `evaluate` adds negligible runtime overhead.
+Encapsulation via `callr` introduces approximately 0.8 s of additional runtime per model training.
+Encapsulation via `evaluate` adds approximately 20 ms of runtime per model training, which is only relevant for fast models.
 
 # Train {#train}
 
