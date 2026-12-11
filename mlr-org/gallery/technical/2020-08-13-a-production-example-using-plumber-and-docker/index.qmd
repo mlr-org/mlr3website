@@ -145,7 +145,7 @@ curl \
 
 The missing `crim` is replaced by the training median, which changes the prediction. The unknown town is set to missing by `fixfactors` and handled by the tree.
 
-While the container is running, `plumber` also serves interactive documentation at `http://127.0.0.1:8000/__docs__/`, where both routes can be tried from the browser.
+While the container is running, `plumber` also serves documentation at `http://127.0.0.1:8000/__docs__/` that lists both routes.
 
 Stop the named container when finished:
 
