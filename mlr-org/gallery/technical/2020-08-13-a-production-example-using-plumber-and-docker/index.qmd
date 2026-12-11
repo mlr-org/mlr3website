@@ -58,7 +58,7 @@ learner = as_learner(graph)
 learner$train(task_housing)
 ```
 
-A trained learner stores the names and types of its features. Its `$predict_newdata()` method uses this information to convert incoming columns to the types used during training. The API therefore does not need to store feature metadata separately or convert column types itself.
+A trained learner stores the names and types of its features. Its `$predict_newdata()` method uses this information to convert compatible column types, such as character to factor or integer to numeric, and raises an error if a value cannot be converted without loss. The API therefore does not need to store feature metadata separately or convert column types itself.
 
 ```{r index-004}
 new_data = data.table(crim = 3.14, tax = 691L, town = "Newton")
