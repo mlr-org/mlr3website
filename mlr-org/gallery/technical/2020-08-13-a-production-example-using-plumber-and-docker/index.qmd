@@ -125,23 +125,24 @@ The response contains a numeric vector in the same row order as the request.
 {"predictions":[33.3011,23.9582]}
 ```
 
-The preprocessing steps of the graph make the service tolerant of incomplete requests. The next request has a missing value for `crim` in the first observation and a town that was not part of the training data in the second:
+The preprocessing steps of the graph make the service tolerant of missing values and unseen factor levels. The next request contains three observations: a complete one, the same one with a missing value for `crim`, and one with a town that was not part of the training data:
 
 ```{r index-010, engine="bash", eval=FALSE}
 curl \
   --request POST \
   --header "Content-Type: application/json" \
   --data '{"observations":[
-    {"crim":null,"tax":691,"town":"Newton"},
-    {"crim":3.14,"tax":691,"town":"Munich"}
+    {"crim":3.54,"tax":403,"town":"Cambridge"},
+    {"crim":null,"tax":403,"town":"Cambridge"},
+    {"crim":3.54,"tax":403,"town":"Munich"}
   ]}' \
   http://127.0.0.1:8000/predict
 ```
 
-Both observations still receive a prediction. The missing value is imputed with the median of the training data, and the unknown town is set to missing by `fixfactors`, which the regression tree can handle.
+All three observations receive a prediction. In the second observation, the missing value is imputed with the median of the training data, which is lower than the value in the first observation, so the prediction changes. In the third, the unknown town is set to missing by `fixfactors`, and the regression tree handles the missing value itself.
 
 ```json
-{"predictions":[33.3011,17.1052]}
+{"predictions":[18.625,23.9582,20.3518]}
 ```
 
 While the container is running, `plumber` also serves interactive documentation at `http://127.0.0.1:8000/__docs__/`, where both routes can be tried from the browser.
