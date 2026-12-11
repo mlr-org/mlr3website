@@ -78,7 +78,7 @@ The `plumber` package turns annotated R functions into HTTP endpoints. The API l
 - `GET /health` confirms that the process started and loaded the model.
 - `POST /predict` accepts an `observations` array and returns one prediction per row.
 
-The API is defined in `predict.R`. The prediction route converts the parsed observations to a `r ref("data.table::data.table", "data.table")` and passes them to `$predict_newdata()`.
+The API is defined in `predict.R`. The prediction route converts the parsed observations to a `r ref("data.table")` and passes them to `$predict_newdata()`.
 
 ```{r index-006, eval=FALSE, code=readLines("mlr3_api/predict.R")}
 ```
