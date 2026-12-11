@@ -94,6 +94,8 @@ The [`rstudio/plumber`](https://hub.docker.com/r/rstudio/plumber) image provides
 ```{r index-007, engine="bash", eval=FALSE, code=readLines("mlr3_api/Dockerfile")}
 ```
 
+Training inside the build keeps the example self-contained and ensures that the model is trained and served with the same package versions. For larger models, train in a separate job, store the model as a versioned artifact, and replace the training step with `COPY model.rds ./`.
+
 From the `mlr3_api` directory, build and start the image:
 
 ```{r index-008, engine="bash", eval=FALSE}
@@ -152,8 +154,6 @@ Stop the named container when finished:
 ```{r index-011, engine="bash", eval=FALSE}
 docker stop mlr3-api
 ```
-
-Training inside the build keeps the example self-contained and ensures that the model is trained and served with the same package versions. For larger models, train in a separate job, store the model as a versioned artifact, and replace the training step with `COPY model.rds ./`.
 
 ::: {.callout-warning}
 The container provides a portable model service, not a production-ready deployment. Pin the base image and R package versions when builds must be reproducible. Put authentication, TLS termination, request-size limits, rate limits, and audit logging in front of the API. A `plumber` process handles one request at a time, so run multiple replicas or a suitable process manager for concurrency. Do not expose this demonstration directly to the internet.
