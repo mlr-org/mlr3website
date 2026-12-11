@@ -106,6 +106,8 @@ docker run --detach --rm \
   mlr3-plumber-demo
 ```
 
+The base image is only published for amd64. On other platforms, such as Apple Silicon, add `--platform linux/amd64` to both commands.
+
 Once the container has started, which takes a few seconds, check the health endpoint and submit two observations:
 
 ```{r index-009, engine="bash", eval=FALSE}
