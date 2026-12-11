@@ -72,7 +72,7 @@ The complete learner can be serialized with `saveRDS()` and restored with `readR
 
 This approach works for the regression tree in the example and for most learners. A learner whose model contains external pointers may first need `r ref("learner_marshal()")` before serialization and `r ref("learner_unmarshal()")` after loading.
 
-## Define the Plumber API
+## Define the `plumber` API
 
 The `plumber` package turns annotated R functions into HTTP endpoints. The API loads `model.rds` once at startup and exposes two routes:
 
@@ -86,11 +86,11 @@ The API is defined in `predict.R`. The prediction route converts the parsed obse
 
 The request body uses a named array rather than a bare JSON array. This gives the endpoint a stable top-level contract that can be extended later with fields such as a model version or request identifier.
 
-The example relies on Plumber's default error handling. A public API should validate its request schema and return structured client errors.
+The example relies on `plumber`'s default error handling. A public API should validate its request schema and return structured client errors.
 
 ## Build the Docker image
 
-The [`rstudio/plumber`](https://hub.docker.com/r/rstudio/plumber) image provides R, `plumber`, `pak`, and an entrypoint that serves a Plumber file on port 8000. The `Dockerfile` installs `mlr3` and `r mlr3pipelines` with `pak`, copies `train.R`, trains the learner, and then copies `predict.R`. The completed image therefore already contains the trained model, and a change to `predict.R` does not retrain it.
+The [`rstudio/plumber`](https://hub.docker.com/r/rstudio/plumber) image provides R, `plumber`, `pak`, and an entrypoint that serves a `plumber` file on port 8000. The `Dockerfile` installs `mlr3` and `r mlr3pipelines` with `pak`, copies `train.R`, trains the learner, and then copies `predict.R`. The completed image therefore already contains the trained model, and a change to `predict.R` does not retrain it.
 
 ```{r index-007, engine="bash", eval=FALSE, code=readLines("mlr3_api/Dockerfile")}
 ```
@@ -145,7 +145,7 @@ Both observations still receive a prediction. The missing value is imputed with 
 {"predictions":[33.3011,17.1052]}
 ```
 
-While the container is running, Plumber also serves interactive documentation at `http://127.0.0.1:8000/__docs__/`, where both routes can be tried from the browser.
+While the container is running, `plumber` also serves interactive documentation at `http://127.0.0.1:8000/__docs__/`, where both routes can be tried from the browser.
 
 Stop the named container when finished:
 
@@ -156,7 +156,7 @@ docker stop mlr3-api
 Training inside the build keeps the example self-contained and ensures that the model is trained and served with the same package versions. For larger models, train in a separate job, store the model as a versioned artifact, and replace the training step with `COPY model.rds ./`.
 
 ::: {.callout-warning}
-The container provides a portable model service, not a production-ready deployment. Pin the base image and R package versions when builds must be reproducible. Put authentication, TLS termination, request-size limits, rate limits, and audit logging in front of the API. A Plumber process handles one request at a time, so run multiple replicas or a suitable process manager for concurrency. Do not expose this demonstration directly to the internet.
+The container provides a portable model service, not a production-ready deployment. Pin the base image and R package versions when builds must be reproducible. Put authentication, TLS termination, request-size limits, rate limits, and audit logging in front of the API. A `plumber` process handles one request at a time, so run multiple replicas or a suitable process manager for concurrency. Do not expose this demonstration directly to the internet.
 :::
 
 ## Further reading
