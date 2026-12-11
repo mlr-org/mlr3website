@@ -69,7 +69,7 @@ The complete learner can be serialized with `saveRDS()` and restored with `readR
 ```{r index-005, eval=FALSE, code=readLines("mlr3_api/train.R")}
 ```
 
-This approach works for the regression tree in the example and for most learners. A learner whose model contains external pointers may first need `r ref("learner_marshal()")` before serialization and `r ref("learner_unmarshal()")` after loading.
+This approach works for the regression tree in the example and for most learners. A learner whose model contains external pointers may need `r ref("learner_marshal()")` before serialization and `r ref("learner_unmarshal()")` after loading.
 
 ## Define the `plumber` API
 
@@ -89,7 +89,7 @@ The example relies on `plumber`'s default error handling. A public API should va
 
 ## Build the Docker image
 
-The [`rstudio/plumber`](https://hub.docker.com/r/rstudio/plumber) image provides R, `plumber`, `pak`, and an entrypoint that serves a `plumber` file on port 8000. The `Dockerfile` installs `mlr3` and `r mlr3pipelines` with `pak`, copies `train.R`, trains the learner, and then copies `predict.R`. The completed image therefore already contains the trained model, and a change to `predict.R` does not retrain it.
+The [`rstudio/plumber`](https://hub.docker.com/r/rstudio/plumber) image provides R, `plumber`, `pak`, and an entrypoint that serves a `plumber` file on port 8000. The `Dockerfile` installs `r mlr3` and `r mlr3pipelines` with `pak`, copies `train.R`, trains the learner, and then copies `predict.R`. The completed image therefore already contains the trained model, and a change to `predict.R` does not retrain it.
 
 ```{r index-007, engine="bash", eval=FALSE, code=readLines("mlr3_api/Dockerfile")}
 ```
@@ -161,7 +161,7 @@ The container provides a portable model service, not a production-ready deployme
 
 ## Further reading
 
-The following articles and vignettes cover related approaches:
+The following resources cover related approaches:
 
 - [R can API and So Can You!](https://medium.com/tmobile-tech/r-can-api-c184951a24a3)
 - [Using docker to deploy an R plumber API](https://medium.com/tmobile-tech/using-docker-to-deploy-an-r-plumber-api-863ccf91516d)
