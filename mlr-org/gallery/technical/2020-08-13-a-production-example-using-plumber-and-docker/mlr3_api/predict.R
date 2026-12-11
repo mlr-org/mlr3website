@@ -11,10 +11,9 @@ function() {
 }
 
 #* @post /predict
-#* @param observations:[object] Observations
 #* @parser json
-function(observations) {
-  new_data = as.data.table(observations)
+function(req) {
+  new_data = as.data.table(req$body)
   prediction = learner$predict_newdata(new_data)
   list(predictions = prediction$response)
 }

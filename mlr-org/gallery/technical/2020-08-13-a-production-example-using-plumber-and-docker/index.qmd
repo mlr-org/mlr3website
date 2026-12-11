@@ -76,14 +76,12 @@ Serializing with `saveRDS()` works for the regression tree in the example and fo
 The `plumber` package turns annotated R functions into HTTP endpoints. The API loads `model.rds` once at startup and exposes two routes:
 
 - `GET /health` confirms that the process started and loaded the model.
-- `POST /predict` accepts an `observations` array and returns one prediction per row.
+- `POST /predict` accepts a JSON array of observations and returns one prediction per observation.
 
-The API is defined in `predict.R`. The prediction route converts the parsed observations to a `r ref("data.table")` and passes them to `$predict_newdata()`.
+The API is defined in `predict.R`. The prediction route converts the parsed request body to a `r ref("data.table")` and passes it to `$predict_newdata()`.
 
 ```{r index-006, eval=FALSE, code=readLines("mlr3_api/predict.R")}
 ```
-
-The request body is a JSON object with an `observations` array rather than a bare JSON array.
 
 The example relies on `plumber`'s default error handling. A public API should validate its request schema and return structured client errors.
 
@@ -114,10 +112,10 @@ Once the container has started, which takes a few seconds, check the health endp
 curl http://127.0.0.1:8000/health
 
 curl http://127.0.0.1:8000/predict \
-  --json '{"observations": [
+  --json '[
     {"crim": 3.14, "tax": 691, "town": "Newton"},
     {"crim": 0.03, "tax": 222, "town": "Cambridge"}
-  ]}'
+  ]'
 ```
 
 The health check returns `{"status":"ok"}`. The prediction response contains one value per observation, in the order of the request.
@@ -130,11 +128,11 @@ The graph also handles missing values and unseen factor levels. The next request
 
 ```{r index-010, engine="bash", eval=FALSE}
 curl http://127.0.0.1:8000/predict \
-  --json '{"observations": [
+  --json '[
     {"crim": 3.54, "tax": 403, "town": "Cambridge"},
     {"crim": null, "tax": 403, "town": "Cambridge"},
     {"crim": 3.54, "tax": 403, "town": "Munich"}
-  ]}'
+  ]'
 ```
 
 ```json
@@ -142,8 +140,6 @@ curl http://127.0.0.1:8000/predict \
 ```
 
 The missing `crim` is replaced by the training median, which changes the prediction. The unknown town is set to missing by `fixfactors` and handled by the tree.
-
-While the container is running, `plumber` also serves interactive documentation at `http://127.0.0.1:8000/__docs__/`, where both routes can be tried from the browser.
 
 Stop the named container when finished:
 
