@@ -46,11 +46,10 @@ task_housing = tsk("boston_housing")
 task_housing$select(c("crim", "tax", "town"))
 ```
 
-The graph imputes missing numeric and factor values, aligns factor levels with those seen during training, and fits a regression tree.
+The graph imputes missing numeric values with the median, sets factor levels that were not seen during training to missing, and fits a regression tree. The tree handles missing factor values itself.
 
 ```{r index-003}
 graph = po("imputemedian") %>>%
-  po("imputeoor") %>>%
   po("fixfactors") %>>%
   lrn("regr.rpart")
 

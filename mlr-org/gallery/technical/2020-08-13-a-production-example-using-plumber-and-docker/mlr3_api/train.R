@@ -5,7 +5,6 @@ task_housing = tsk("boston_housing")
 task_housing$select(c("crim", "tax", "town"))
 
 graph = po("imputemedian") %>>%
-  po("imputeoor") %>>%
   po("fixfactors") %>>%
   lrn("regr.rpart")
 
