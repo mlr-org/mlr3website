@@ -39,7 +39,7 @@ library(mlr3)
 library(mlr3pipelines)
 ```
 
-The `r ref("mlr_tasks_boston_housing", "boston_housing")` task predicts the corrected median value of owner-occupied homes in thousands of US dollars. We retain one numeric, one integer, and one factor feature so that the API has to handle several feature types.
+The target of the `r ref("mlr_tasks_boston_housing", "boston_housing")` task is the corrected median value of owner-occupied homes in thousands of US dollars. We retain one numeric, one integer, and one factor feature so that the API has to handle several feature types.
 
 ```{r index-002}
 task_housing = tsk("boston_housing")
@@ -69,7 +69,7 @@ The complete learner can be serialized with `saveRDS()` and restored with `readR
 ```{r index-005, eval=FALSE, code=readLines("mlr3_api/train.R")}
 ```
 
-This approach works for the regression tree in the example and for most learners. A learner whose model contains external pointers may need `r ref("learner_marshal()")` before serialization and `r ref("learner_unmarshal()")` after loading.
+Serializing with `saveRDS()` works for the regression tree in the example and for most learners. A learner whose model contains external pointers may need `r ref("learner_marshal()")` before serialization and `r ref("learner_unmarshal()")` after loading.
 
 ## Define the `plumber` API
 
@@ -96,7 +96,7 @@ The [`rstudio/plumber`](https://hub.docker.com/r/rstudio/plumber) image provides
 
 Training inside the build keeps the example self-contained and ensures that the model is trained and served with the same package versions. For larger models, train in a separate job, store the model as a versioned artifact, and replace the training step with `COPY model.rds ./`.
 
-From the `mlr3_api` directory, build and start the image:
+From the `mlr3_api` directory, build the image and start a container:
 
 ```{r index-008, engine="bash", eval=FALSE}
 docker build --tag mlr3-plumber-demo .
