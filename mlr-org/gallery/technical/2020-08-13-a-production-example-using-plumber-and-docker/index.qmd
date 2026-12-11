@@ -83,7 +83,7 @@ The API is defined in `predict.R`. The prediction route converts the parsed requ
 ```{r index-006, eval=FALSE, code=readLines("mlr3_api/predict.R")}
 ```
 
-The example relies on `plumber`'s default error handling. A public API should validate its request schema and return structured client errors.
+The example relies on `plumber`'s default error handling. A public API should check its input and return a helpful error message.
 
 ## Build the Docker image
 
