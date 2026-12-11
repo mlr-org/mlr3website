@@ -20,7 +20,7 @@ aliases:
 
 A prediction service needs more than a fitted model. It also needs a stable input contract, an HTTP interface, and a portable runtime. This tutorial builds those pieces with `r mlr3`, `r ref_pkg("plumber")`, and Docker.
 
-The example uses a small regression pipeline, but the deployment pattern also applies to other serializable `r ref("Learner", "Learner")` objects:
+The example uses a small regression pipeline, but the deployment pattern also applies to other serializable `r ref("Learner")` objects:
 
 1. Train and serialize the complete learner.
 2. Load it once when the API starts.
