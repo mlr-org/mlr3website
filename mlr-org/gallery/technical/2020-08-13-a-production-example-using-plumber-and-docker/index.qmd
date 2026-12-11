@@ -64,7 +64,7 @@ new_data = data.table(crim = 3.14, tax = 691L, town = "Newton")
 learner$predict_newdata(new_data)$response
 ```
 
-The complete learner can be serialized with `saveRDS()` and restored with `readRDS()`. The Docker build will run the following training script, `train.R`, and create `model.rds` inside the image.
+The complete learner can be serialized with `saveRDS()` and restored with `readRDS()`. The Docker build will run the following script, `train.R`, which collects the training code from above and saves the learner as `model.rds` inside the image.
 
 ```{r index-005, eval=FALSE, code=readLines("mlr3_api/train.R")}
 ```
