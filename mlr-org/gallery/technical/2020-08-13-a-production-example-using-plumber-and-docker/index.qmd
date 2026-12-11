@@ -27,6 +27,8 @@ The example uses a small regression pipeline, but the deployment pattern also ap
 3. Convert each request into new data and call `$predict_newdata()`.
 4. Build the training code, model artifact, API, and dependencies into one container image.
 
+The example consists of three files in one directory, `mlr3_api`: the training script `train.R`, the API definition `predict.R`, and the `Dockerfile`. They are available in the [mlr3website repository](https://github.com/mlr-org/mlr3website/tree/main/mlr-org/gallery/technical/2020-08-13-a-production-example-using-plumber-and-docker/mlr3_api).
+
 ## Train and save the learner
 
 We load the packages used for training and for the example prediction.
@@ -63,7 +65,7 @@ new_data = data.table(crim = 3.14, tax = 691L, town = "Newton")
 learner$predict_newdata(new_data)$response
 ```
 
-The complete learner can be serialized with `saveRDS()` and restored with `readRDS()`. The Docker build will run the following training script and create `model.rds` inside the image.
+The complete learner can be serialized with `saveRDS()` and restored with `readRDS()`. The Docker build will run the following training script, `train.R`, and create `model.rds` inside the image.
 
 ```{r index-005, eval=FALSE, code=readLines("mlr3_api/train.R")}
 ```
@@ -77,7 +79,7 @@ The `plumber` package turns annotated R functions into HTTP endpoints. The API l
 - `GET /health` confirms that the process started and loaded the model.
 - `POST /predict` accepts an `observations` array and returns one prediction per row.
 
-The prediction route converts the parsed observations to a `r ref("data.table::data.table", "data.table")` and passes them to `$predict_newdata()`.
+The API is defined in `predict.R`. The prediction route converts the parsed observations to a `r ref("data.table::data.table", "data.table")` and passes them to `$predict_newdata()`.
 
 ```{r index-006, eval=FALSE, code=readLines("mlr3_api/predict.R")}
 ```
@@ -88,7 +90,7 @@ The example relies on Plumber's default error handling. A public API should vali
 
 ## Build the Docker image
 
-The [`rstudio/plumber`](https://hub.docker.com/r/rstudio/plumber) image provides R, `plumber`, `pak`, and an entrypoint that serves a Plumber file on port 8000. The Dockerfile installs `mlr3` and `r mlr3pipelines` with `pak`, copies the training script, trains the learner, and then copies the API script. The completed image therefore already contains the trained model, and a change to the API script does not retrain it.
+The [`rstudio/plumber`](https://hub.docker.com/r/rstudio/plumber) image provides R, `plumber`, `pak`, and an entrypoint that serves a Plumber file on port 8000. The `Dockerfile` installs `mlr3` and `r mlr3pipelines` with `pak`, copies `train.R`, trains the learner, and then copies `predict.R`. The completed image therefore already contains the trained model, and a change to `predict.R` does not retrain it.
 
 ```{r index-007, engine="bash", eval=FALSE, code=readLines("mlr3_api/Dockerfile")}
 ```
