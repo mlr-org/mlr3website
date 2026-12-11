@@ -11,6 +11,7 @@ function() {
 }
 
 #* @post /predict
+#* @param observations:[object] Observations
 #* @parser json
 function(observations) {
   new_data = as.data.table(observations)
