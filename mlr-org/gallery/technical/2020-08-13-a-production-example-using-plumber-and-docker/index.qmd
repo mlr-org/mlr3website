@@ -18,9 +18,9 @@ aliases:
 
 {{< include ../../_setup.qmd >}}
 
-A prediction service needs more than a fitted model. It also needs a stable input contract, an HTTP interface, and a portable runtime. This tutorial builds those pieces with `r mlr3`, `r ref_pkg("plumber")`, and Docker.
+This tutorial shows how to serve a trained `r mlr3` pipeline as a REST API with `r ref_pkg("plumber")` and how to package the API in a Docker image.
 
-The example uses a small regression pipeline, but the deployment pattern also applies to other serializable `r ref("Learner")` objects:
+The example uses a small regression pipeline, but the same steps apply to other `r ref("Learner")` objects that can be serialized:
 
 1. Train and serialize the complete learner.
 2. Load it once when the API starts.
@@ -57,7 +57,7 @@ learner = as_learner(graph)
 learner$train(task_housing)
 ```
 
-A trained learner stores the names and types of its features. Its `$predict_newdata()` method uses this information to convert compatible column types, such as character to factor or integer to numeric, and raises an error if a value cannot be converted without loss. The API therefore does not need to store feature metadata separately or convert column types itself.
+A trained learner stores the names and types of its features. Its `$predict_newdata()` method uses this information to convert compatible column types, such as character to factor or integer to numeric, and raises an error if a value cannot be converted without loss. The API can therefore pass the parsed request to the learner as it is.
 
 ```{r index-004}
 new_data = data.table(crim = 3.14, tax = 691L, town = "Newton")
@@ -83,7 +83,7 @@ The API is defined in `predict.R`. The prediction route converts the parsed obse
 ```{r index-006, eval=FALSE, code=readLines("mlr3_api/predict.R")}
 ```
 
-The request body is a JSON object with an `observations` array rather than a bare JSON array. This gives the endpoint a stable top-level contract that can be extended later with fields such as a model version or request identifier.
+The request body is a JSON object with an `observations` array rather than a bare JSON array. This leaves room to add other fields later, such as a model version or a request identifier.
 
 The example relies on `plumber`'s default error handling. A public API should validate its request schema and return structured client errors.
 
@@ -152,7 +152,7 @@ docker stop mlr3-api
 ```
 
 ::: {.callout-warning}
-The container provides a portable model service, not a production-ready deployment. Pin the base image and R package versions when builds must be reproducible. Put authentication, TLS termination, request-size limits, rate limits, and audit logging in front of the API. A `plumber` process handles one request at a time, so run multiple replicas or a suitable process manager for concurrency. Do not expose this demonstration directly to the internet.
+This example is not ready for production as it stands. The API is served over plain HTTP without authentication, so do not expose it to the internet without putting authentication and HTTPS in front of it. A `plumber` process handles one request at a time, so run several containers to serve requests concurrently. Pin the base image and the R package versions if builds must be reproducible.
 :::
 
 ## Further reading
