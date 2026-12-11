@@ -83,7 +83,7 @@ The API is defined in `predict.R`. The prediction route converts the parsed obse
 ```{r index-006, eval=FALSE, code=readLines("mlr3_api/predict.R")}
 ```
 
-The request body uses a named array rather than a bare JSON array. This gives the endpoint a stable top-level contract that can be extended later with fields such as a model version or request identifier.
+The request body is a JSON object with an `observations` array rather than a bare JSON array. This gives the endpoint a stable top-level contract that can be extended later with fields such as a model version or request identifier.
 
 The example relies on `plumber`'s default error handling. A public API should validate its request schema and return structured client errors.
 
