@@ -106,22 +106,20 @@ docker run --detach --rm \
   mlr3-plumber-demo
 ```
 
-Check the health endpoint and submit two observations:
+Once the container has started, which takes a few seconds, check the health endpoint and submit two observations:
 
 ```{r index-009, engine="bash", eval=FALSE}
 curl http://127.0.0.1:8000/health
 
-curl \
-  --request POST \
-  --header "Content-Type: application/json" \
-  --data '{"observations": [
+curl -X POST http://127.0.0.1:8000/predict \
+  -H "Content-Type: application/json" \
+  -d '{"observations": [
     {"crim": 3.14, "tax": 691, "town": "Newton"},
     {"crim": 0.03, "tax": 222, "town": "Cambridge"}
-  ]}' \
-  http://127.0.0.1:8000/predict
+  ]}'
 ```
 
-The response contains a numeric vector in the same row order as the request.
+The health check returns `{"status":"ok"}`. The prediction response contains one value per observation, in the order of the request.
 
 ```json
 {"predictions":[33.3011,23.9582]}
@@ -130,15 +128,13 @@ The response contains a numeric vector in the same row order as the request.
 The graph also handles missing values and unseen factor levels. The next request sends one observation three times: complete, with a missing `crim`, and with an unknown town:
 
 ```{r index-010, engine="bash", eval=FALSE}
-curl \
-  --request POST \
-  --header "Content-Type: application/json" \
-  --data '{"observations": [
+curl -X POST http://127.0.0.1:8000/predict \
+  -H "Content-Type: application/json" \
+  -d '{"observations": [
     {"crim": 3.54, "tax": 403, "town": "Cambridge"},
     {"crim": null, "tax": 403, "town": "Cambridge"},
     {"crim": 3.54, "tax": 403, "town": "Munich"}
-  ]}' \
-  http://127.0.0.1:8000/predict
+  ]}'
 ```
 
 ```json
