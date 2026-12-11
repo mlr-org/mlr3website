@@ -25,7 +25,7 @@ The example uses a small regression pipeline, but the same steps apply to other 
 1. Train and serialize the complete learner.
 2. Load it once when the API starts.
 3. Convert each request into new data and call `$predict_newdata()`.
-4. Build the training code, model artifact, API, and dependencies into one container image.
+4. Build the training code, trained model, API, and dependencies into one container image.
 
 The example consists of three files in one directory, `mlr3_api`: the training script `train.R`, the API definition `predict.R`, and the `Dockerfile`. They are available in the [mlr3website repository](https://github.com/mlr-org/mlr3website/tree/main/mlr-org/gallery/technical/2020-08-13-a-production-example-using-plumber-and-docker/mlr3_api).
 
