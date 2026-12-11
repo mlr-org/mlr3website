@@ -111,9 +111,8 @@ Once the container has started, which takes a few seconds, check the health endp
 ```{r index-009, engine="bash", eval=FALSE}
 curl http://127.0.0.1:8000/health
 
-curl -X POST http://127.0.0.1:8000/predict \
-  -H "Content-Type: application/json" \
-  -d '{"observations": [
+curl http://127.0.0.1:8000/predict \
+  --json '{"observations": [
     {"crim": 3.14, "tax": 691, "town": "Newton"},
     {"crim": 0.03, "tax": 222, "town": "Cambridge"}
   ]}'
@@ -128,9 +127,8 @@ The health check returns `{"status":"ok"}`. The prediction response contains one
 The graph also handles missing values and unseen factor levels. The next request sends one observation three times: complete, with a missing `crim`, and with an unknown town:
 
 ```{r index-010, engine="bash", eval=FALSE}
-curl -X POST http://127.0.0.1:8000/predict \
-  -H "Content-Type: application/json" \
-  -d '{"observations": [
+curl http://127.0.0.1:8000/predict \
+  --json '{"observations": [
     {"crim": 3.54, "tax": 403, "town": "Cambridge"},
     {"crim": null, "tax": 403, "town": "Cambridge"},
     {"crim": 3.54, "tax": 403, "town": "Munich"}
