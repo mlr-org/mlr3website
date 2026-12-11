@@ -112,9 +112,9 @@ curl http://127.0.0.1:8000/health
 curl \
   --request POST \
   --header "Content-Type: application/json" \
-  --data '{"observations":[
-    {"crim":3.14,"tax":691,"town":"Newton"},
-    {"crim":0.03,"tax":222,"town":"Cambridge"}
+  --data '{"observations": [
+    {"crim": 3.14, "tax": 691, "town": "Newton"},
+    {"crim": 0.03, "tax": 222, "town": "Cambridge"}
   ]}' \
   http://127.0.0.1:8000/predict
 ```
@@ -131,10 +131,10 @@ The preprocessing steps of the graph make the service tolerant of missing values
 curl \
   --request POST \
   --header "Content-Type: application/json" \
-  --data '{"observations":[
-    {"crim":3.54,"tax":403,"town":"Cambridge"},
-    {"crim":null,"tax":403,"town":"Cambridge"},
-    {"crim":3.54,"tax":403,"town":"Munich"}
+  --data '{"observations": [
+    {"crim": 3.54, "tax": 403, "town": "Cambridge"},
+    {"crim": null, "tax": 403, "town": "Cambridge"},
+    {"crim": 3.54, "tax": 403, "town": "Munich"}
   ]}' \
   http://127.0.0.1:8000/predict
 ```
